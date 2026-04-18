@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dynamic Form UI</title>
+
+  <!-- Font Awesome -->
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1a001f, #000);
+      color: #fff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      padding: 25px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 40px rgba(179, 102, 255, 0.25);
+      animation: fadeIn 0.8s ease;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #c084fc;
+    }
+
+    .field-group {
+      position: relative;
+      margin-bottom: 15px;
+      animation: slideIn 0.3s ease;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 40px 14px 12px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #c084fc;
+      box-shadow: 0 0 10px #c084fc;
+    }
+
+    .remove-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #bbb;
+      transition: 0.2s;
+    }
+
+    .remove-btn:hover {
+      color: #ff4d6d;
+      transform: translateY(-50%) scale(1.2);
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px dashed #c084fc;
+      background: transparent;
+      color: #c084fc;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .add-btn:hover {
+      background: rgba(192,132,252,0.1);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(45deg, #7b2ff7, #c084fc);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 15px rgba(192,132,252,0.5);
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(192,132,252,0.8);
+    }
+
+    /* Styling my Toast Alert Niga */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(20, 20, 20, 0.95);
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 4px solid #c084fc;
+      box-shadow: 0 0 15px rgba(192,132,252,0.5);
+
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: 0.4s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast i {
+      color: #c084fc;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+    <h2><i class="fa-solid fa-list-check"></i> Add Task</h2>
+
+<form id="dynamicForm">
+  <div id="fieldsContainer">
+    <div class="field-group">
+      <input type="text" name="fields[]" placeholder="Enter something..." required>
+      <span class="remove-btn">
+        <i class="fa-solid fa-xmark"></i>
+      </span>
+    </div>
+  </div>
+
+  <button type="button" class="add-btn" id="addBtn">
+    <i class="fa-solid fa-plus"></i> Add More
+  </button>
+
+  <button type="submit" class="submit-btn">
+    <i class="fa-solid fa-paper-plane"></i> Submit
+  </button>
+</form>
+
+
+  </div>
+
+  <!-- Toast -->
+
+  <div id="toast" class="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span>Success</span>
+  </div>
+
+  <script>
+    const container = document.getElementById("fieldsContainer");
+    const addBtn = document.getElementById("addBtn");
+
+    const addField = () => {
+      const div = document.createElement("div");
+      div.className = "field-group";
+
+      div.innerHTML = `
+        <input type="text" name="fields[]" placeholder="Enter something..." required>
+        <span class="remove-btn">
+          <i class="fa-solid fa-xmark"></i>
+        </span>
+      `;
+
+      container.appendChild(div);
+
+      // Auto-focus new input (extra polish)
+      div.querySelector("input").focus();
+    };
+
+    const showToast = (message) => {
+      const toast = document.getElementById("toast");
+      toast.querySelector("span").textContent = message;
+
+      toast.classList.add("show");
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2500);
+    };
+
+    // Add field button
+    addBtn.addEventListener("click", addField);
+
+    // Remove field (event delegation)
+    container.addEventListener("click", (e) => {
+      if (e.target.closest(".remove-btn")) {
+        e.target.closest(".field-group").remove();
+      }
+    });
+
+    // Submit
+    document.getElementById("dynamicForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const values = new FormData(e.target).getAll("fields[]");
+      console.log(values);
+
+      showToast("Tasks saved successfully!");
+    });
+  </script>
+
+</body>
+</html>
